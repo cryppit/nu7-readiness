@@ -158,7 +158,9 @@ function sendCheck() {
     const [who, what] = NEXT[a.verdict] || NEXT.unknown;
     const next = el("p", { class: "next" }, "Who acts next: ", el("b", {}, who), ` · ${what}`);
     const link = el("p", { class: "next" }, el("a", { href: `board.html#${row.id}` }, "See the evidence on the board"));
-    answerBox(box, `a-${a.verdict}`, VERDICT_CELL[a.verdict] || "unknown", a.headline, [a.summary, ...a.lines], [next, link]);
+    const t = NU7.texLine(row);
+    const tex = t && el("p", { class: "next" }, `${t.text} `, el("a", { href: t.href, rel: "noopener" }, `Source (checked ${t.checked})`));
+    answerBox(box, `a-${a.verdict}`, VERDICT_CELL[a.verdict] || "unknown", a.headline, [a.summary, ...a.lines], tex ? [next, tex, link] : [next, link]);
   }
   function choose(item, focusBtn) {
     chosen = item;

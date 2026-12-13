@@ -68,6 +68,7 @@
    "category": "Wallet",
    "note": "Blockbook's Zcash config moved to Zebra 7.0.0 for NU7 (#1873, merged 13 Nov), and Suite's fallback branch ID, used only when neither the caller nor Blockbook gives one, is now NU7's 0x77190AD9 (#34308, merged 9 Nov). A Suite release and Trezor's own servers carry these on their own schedule, which can't be seen publicly.",
    "user": {"label": "Trezor Suite (ZEC)", "update": "the latest Trezor Suite", "caveat": "Suite asks the Trezor for v5 transactions and takes the branch ID from Trezor's Blockbook servers. When a Suite release and Trezor's servers carry the NU7 changes can't be seen publicly."},
+   "tex": {"pays": "no", "source": "https://github.com/trezor/trezor-firmware/blob/46f736e6860bd3901c7d6b92282bb633d989d9ec/common/defs/bitcoin/zcash.json#L22", "checked": "2026-11-19", "note": "Open issues: trezor/trezor-firmware#4581, trezor/trezor-suite#35232."},
    "signals": [
     {"kind": "fix", "ref": "trezor/blockbook#1873"},
     {"kind": "fix", "ref": "trezor/trezor-suite#34308"},
@@ -99,6 +100,7 @@
    "category": "Wallet",
    "note": "v1.0.41 (4 Nov) packages the Zcash wallet for NU7 Mainnet at height 3,543,405. Testnet sends failed on earlier releases; a Free Society Hack team reported a Testnet send working on v1.0.41 the same day. Mainnet and Testnet are separate builds, so users need the right one at 1.0.41 or later.",
    "user": {"label": "Noir Wallet", "update": "Noir 1.0.41 or later (the Mainnet build, not the Testnet one)"},
+   "tex": {"pays": "yes", "source": "https://github.com/NoirWallet/noir-wallet/blob/7d0cfb357bde87e9de10b01bfb29600df2eed48e/CHANGELOG.md#L211", "checked": "2026-11-19", "note": "Sends to TEX from transparent or shielded funds."},
    "signals": [
     {"kind": "release", "ref": "NoirWallet/noir-wallet@v1.0.41"},
     {"kind": "context", "ref": "NoirWallet/noir-wallet#53"},
@@ -111,6 +113,7 @@
    "category": "Wallet",
    "note": "Testnet wallets failed with \"invalid consensus branch id 0x77190ad9\" after Testnet NU7; that was fixed, and zingolib 8.0.0 (29 Oct) moves to the librustzcash NU7 release crates with the Mainnet height. Apps built on zingolib still have to ship their own update.",
    "user": {"label": "Zingo (and apps built on zingolib)", "update": "an app release built on zingolib 8.0.0 or later"},
+   "tex": {"pays": "yes", "source": "https://github.com/zingolabs/zingolib/blob/658dea02f13e5f1186bdedd520bd07302c157dd6/crates/zingolib/src/wallet/send.rs#L29-L53", "checked": "2026-11-19", "note": "Two-step send when paying a TEX address."},
    "signals": [
     {"kind": "release", "ref": "zingolabs/zingolib@zingolib_v8.0.0"},
     {"kind": "blocker", "ref": "zingolabs/zingolib#2859"}
@@ -135,6 +138,7 @@
    "category": "Wallet",
    "note": "Edge moved off react-native-zcash to its new zcash-native package, on the NU7 zingolib base (merged 4 Nov), and the app moved to it on 5 Nov. Release tag v4.52.3 pins zcash-native 0.1.1, so users are fine once they have that version.",
    "user": {"label": "Edge", "update": "Edge 4.52.3 or later"},
+   "tex": {"pays": "yes", "source": "https://github.com/EdgeApp/zcash-native/blob/290d7943cd4d2e347fee19b01dfa2ddc40959a96/CHANGELOG.md#L142", "checked": "2026-11-19"},
    "signals": [
     {"kind": "fix", "ref": "EdgeApp/zcash-native#1"},
     {"kind": "fix", "ref": "EdgeApp/edge-react-gui#6306"},
@@ -264,6 +268,7 @@
    "category": "Hardware wallet",
    "note": "Works after NU7 as it is: NU7 changes no transaction format or signing algorithm, and the PCZTs Keystone signs carry the target branch ID themselves (str4d, 29 Oct). A PR moving the firmware to the NU7 crates is open anyway.",
    "user": {"label": "Keystone 3", "caveat": "Keystone signs for a companion wallet app, and that app has to be ready for NU7 too: look it up here."},
+   "tex": {"pays": "partly", "source": "https://github.com/KeystoneHQ/keystone3-firmware/blob/4237f81bccaf325daf3cb682d938aa76869ac14f/rust/apps/zcash/src/pczt/check.rs#L283-L306", "checked": "2026-12-11", "note": "The firmware still requires the exact t1/t3 form (unchanged in 4.0.2). Vizor gives the device the t1 form of a TEX address, so Keystone signs both steps but shows t1, not tex1. Zodl still blocks TEX sends from Keystone accounts. Open issue: KeystoneHQ/keystone3-firmware#2313."},
    "signals": [
     {"kind": "manual", "means": "fixed", "label": "str4d: existing firmware will work fine post-NU7", "url": "https://forum.zcashcommunity.com/t/57655/31", "checked": "2026-10-30"},
     {"kind": "context", "ref": "KeystoneHQ/keystone3-firmware#2312"}
@@ -275,6 +280,7 @@
    "category": "Hardware wallet",
    "note": "Firmware 7.16.0 (a pre-release, 28 Oct) signs Ironwood and Orchard-to-Ironwood spends only under the NU6.3 branch ID 0x37A5165B, so it refuses them under NU7's 0x77190AD9. No NU7 change in the repository.",
    "user": {"label": "KeepKey (shielded ZEC)", "advice": "Firmware 7.16.0 signs Ironwood spends only under the old NU6.3 branch ID, so it refuses them now; transparent sends weren't checked. Wait for a KeepKey firmware update, and don't type the device's recovery phrase into a software wallet to get around it."},
+   "tex": {"pays": "yes", "source": "https://github.com/keepkey/keepkey-firmware/blob/4f94a63b6632be48379c95465b3a9f4ae6e561bb/lib/firmware/fsm_msg_zcash.h#L1693-L1750", "checked": "2026-11-19", "note": "The firmware shows \"Send to TEX address?\"; the host app builds both steps."},
    "signals": [
     {"kind": "code", "ref": "keepkey/keepkey-firmware:lib/firmware/fsm_msg_zcash.h", "pattern": "branch_id != 0x37A5165B", "means": "broken", "label": "Ironwood signing requires the NU6.3 branch ID"},
     {"kind": "code", "ref": "keepkey/keepkey-firmware:lib/firmware/fsm_msg_zcash.h", "pattern": "(?i)0x77190AD9", "means": "fixed", "label": "NU7 branch ID present"}
@@ -296,6 +302,7 @@
    "category": "Wallet",
    "note": "Moved to its fork of Zodl Swift SDK 7.0.0 (7.0.0-hs.2) for NU7 in a PR merged 29 Oct, with app version 0.53.1, which the App Store has listed since 2 Nov.",
    "user": {"label": "Unstoppable Wallet (iOS)", "update": "Unstoppable 0.53.1 or later"},
+   "tex": {"pays": "yes", "source": "https://github.com/horizontalsystems/unstoppable-wallet-ios/blob/1da5adb4d72308b873bbefe5ee33aeb8e04745de/packages/WalletCore/Sources/WalletCore/Core/Adapters/Zcash/ZcashAdapter.swift#L511-L516", "checked": "2026-11-19", "note": "A TEX recipient is paid as transparent, with no memo."},
    "signals": [
     {"kind": "fix", "ref": "horizontalsystems/unstoppable-wallet-ios#7339"},
     {"kind": "code", "ref": "horizontalsystems/unstoppable-wallet-ios:Wallet.xcworkspace/xcshareddata/swiftpm/Package.resolved", "pattern": "\"version\" : \"7\\.\\d+\\.\\d+-hs", "means": "fixed", "label": "Swift SDK fork 7.x (NU7)"}
@@ -307,6 +314,7 @@
    "category": "Wallet SDK",
    "note": "Swift SDK 7.0.0 (28 Oct) moves to the final NU7 crates (zcash_protocol 0.11.0), which carry the Mainnet activation height. The Zodl iOS app builds on a private copy of the SDK, but App Store version 3.19.0 (29 Oct) lists NU7 support in its release notes.",
    "user": {"label": "Zodl (iOS app)", "update": "Zodl 3.19.0 or later from the App Store"},
+   "tex": {"pays": "yes", "source": "https://github.com/zodl-inc/zodl-ios/blob/bfce63e808f595f716db56d3e2c87cb4f002c259/secant/Sources/Features/SendForm/SendFormStore.swift#L160-L168", "checked": "2026-11-19", "note": "Only from Zodl's own accounts; TEX sends from Keystone or Ledger accounts are blocked."},
    "signals": [
     {"kind": "release", "ref": "zodl-inc/zodl-swift-wallet-sdk@7.0.0"},
     {"kind": "code", "ref": "zodl-inc/zodl-swift-wallet-sdk:Cargo.toml", "pattern": "zcash_protocol = \\{ version = \"=0\\.11\\.0\"", "means": "fixed", "label": "On the final NU7 crates (zcash_protocol 0.11.0)"},
@@ -332,6 +340,7 @@
    "category": "Wallet",
    "note": "Fixed in #12825 (merged 6 Nov): Zcash sends had used a fixed NU6.3 branch ID (0x37a5165b), which NU7 nodes reject. Cryppit filed the issue. #12831 (merged 9 Nov) lets the native and Ledger signers spend coins received in a v6 transaction, such as ZEC paid out by NEAR Intents.",
    "user": {"label": "ShapeShift", "caveat": "The fix is in ShapeShift's web app (merged 6 Nov)."},
+   "tex": {"pays": "no", "source": "https://github.com/shapeshift/web/blob/92784b8b2bf7ce8ea2af670c18433e4c9d2c8ecc/packages/chain-adapters/src/utxo/UtxoBaseAdapter.ts#L647-L652", "checked": "2026-11-19", "note": "Upstream fix needed: christsim/multicoin-address-validator#20."},
    "signals": [
     {"kind": "blocker", "ref": "shapeshift/web#12794"},
     {"kind": "fix", "ref": "shapeshift/web#12825"},
@@ -345,6 +354,7 @@
    "category": "Wallet",
    "note": "Self-custodial mobile wallet (iOS and Android) with transparent ZEC only, no shielded sends. It builds v5 transactions and takes the consensus branch ID from its own Zebra node, so it moved to NU7's 0x77190AD9 with no code change. On 9 Nov (#1840) its Zcash code moved into its own gem_zcash crate, which takes the branch ID for the next block. A transparent send mined in block 3,543,437, 32 blocks after activation, is a v5 transaction signed under 0x77190AD9 (read from the chain on 8 Nov).",
    "user": {"label": "Gem Wallet", "caveat": "Gem holds transparent ZEC only."},
+   "tex": {"pays": "yes", "source": "https://github.com/gemwalletcom/wallet/blob/86c53b1b0b981b530147373ee19829cd5464a85a/core/crates/gem_bitcoin/src/signer/address/zcash.rs#L12-L21", "checked": "2026-11-19", "note": "Rejects excess padding since 2.114.98."},
    "signals": [
     {"kind": "code", "ref": "gemwalletcom/wallet:core/crates/gem_zcash/src/provider/preload.rs", "pattern": "consensus\\.ok_or\\(\"Branch ID not found\"\\)\\?\\.nextblock", "means": "fixed", "label": "Branch ID read from the node, for the next block"},
     {"kind": "code", "ref": "gemwalletcom/wallet:core/crates/gem_zcash/src/signer/transaction/builder.rs", "pattern": "OVERWINTERED_VERSION_5: u32 = 0x8000_0005", "means": "fixed", "label": "Builds v5 transparent transactions"},
@@ -369,6 +379,7 @@
    "category": "Wallet",
    "note": "Moved to the released NU7 crates and Zebra 7.0.0 in a PR merged 30 Oct, and 0.1.0-beta.4 (2 Nov) is the first release with them.",
    "user": {"label": "Zallet", "update": "Zallet 0.1.0-beta.4 or later"},
+   "tex": {"pays": "yes", "source": "https://github.com/zcash/zallet/blob/4bded901b1acc3cdf8cd45902c4ed5789d70fb21/zallet-core/src/components/json_rpc/payments.rs#L298-L302", "checked": "2026-11-19", "note": "z_sendmany accepts a TEX recipient; the PCZT flow refuses TEX."},
    "signals": [
     {"kind": "blocker", "ref": "zcash/zallet#890"},
     {"kind": "fix", "ref": "zcash/zallet#898"},
@@ -381,6 +392,7 @@
    "category": "Wallet",
    "note": "Ledger Live's Zcash signer uses device-signer-kit-zcash 0.9.0, which signs Mainnet transparent transactions under the NU7 branch ID from the activation height. It ships in Ledger Live 4.25.0 (desktop and mobile, 22 Oct).",
    "user": {"label": "Ledger Live", "update": "Ledger Live 4.25.0 or later"},
+   "tex": {"pays": "no", "source": "https://github.com/LedgerHQ/ledger-live/blob/28984f653f0a7e549352e89feea59a634365c62a/libs/coin-modules/coin-zcash/src/logic/validateAddress.ts#L14-L24", "checked": "2026-11-19", "note": "Open issue: LedgerHQ/ledger-live#25091."},
    "signals": [
     {"kind": "code", "ref": "LedgerHQ/ledger-live:libs/live-signer-zcash/package.json", "pattern": "\"@ledgerhq/device-signer-kit-zcash\": \"\\^?0\\.(9|[1-9][0-9])\\.", "means": "fixed", "label": "Signer kit 0.9.0 or later (NU7)"}
    ]
@@ -430,6 +442,7 @@
    "category": "Wallet",
    "note": "Flux's two-device wallet. SSP Wallet 2.2.2 (10 Nov) builds and signs v5 ZEC transactions (ZIP 225 and ZIP 244), and SSP Key 2.2.3 (10 Nov) co-signs them; the release notes say Zcash sends work again with both apps updated. The relay moved to the NU7 v5 config the same day.",
    "user": {"label": "SSP Wallet (Flux)", "update": "SSP Wallet 2.2.2 and SSP Key 2.2.3 or later (both apps)"},
+   "tex": {"pays": "yes", "source": "https://github.com/RunOnFlux/ssp-wallet/releases/tag/v2.2.3", "checked": "2026-11-19", "note": "Since v2.2.3 (19 Nov 2026)."},
    "signals": [
     {"kind": "release", "ref": "RunOnFlux/ssp-wallet@v2.2.2", "label": "Zcash sends work again (v5)"},
     {"kind": "release", "ref": "RunOnFlux/ssp-key@v2.2.3", "label": "Co-signs v5 ZEC transactions"},
@@ -444,6 +457,7 @@
    "category": "Wallet",
    "note": "Orchard and Ironwood wallet built on Zebra. The NU7 branch ID 0x77190AD9 was stamped on 6 Nov (#342) and is in browser extension 2.0.4 (13 Nov). Not tested by us.",
    "user": {"label": "NozyWallet (browser extension)", "update": "extension 2.0.4 or later"},
+   "tex": {"pays": "no", "source": "https://github.com/LEONINE-DAO/Nozy-wallet/blob/b7887b9a75e0acbabeeb21e09a12969a3841e9c9/book/src/api/address-endpoints.md#L17", "checked": "2026-11-19", "note": "By design: recipients must be unified addresses with an Orchard receiver."},
    "signals": [
     {"kind": "release", "ref": "LEONINE-DAO/Nozy-wallet@extension-v2.0.4"},
     {"kind": "fix", "ref": "LEONINE-DAO/Nozy-wallet#342"}
@@ -464,6 +478,7 @@
    "category": "Wallet",
    "note": "Android Zcash wallet and private messenger. ZChat 2.12.4 and older can't send on Ironwood or NU7: the network rejects their transactions. 2.13.0 (17 Nov) works on NU7; it ships its own build of the official Zcash Android SDK with the NU7 libraries. ZChat says to update in place and never uninstall. Not tested by us.",
    "user": {"label": "ZChat (Android)", "update": "2.13.0 or later"},
+   "tex": {"pays": "yes", "source": "https://github.com/decentrathai/zchat-android/blob/479a084d38016b4a6f5bfb1ec3e437cd8b52eeca/app/src/main/java/co/electriccoin/zcash/app/ZcashApplication.kt#L104", "checked": "2026-11-19"},
    "signals": [
     {"kind": "release", "ref": "decentrathai/zchat-android@v2.13.0"}
    ]

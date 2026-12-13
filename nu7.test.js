@@ -192,3 +192,21 @@ test("deadlines: Zebra halt dated from the tip, NU8 proposed only", () => {
   // Past the height: shown as passed.
   assert.equal(NU7.deadlines({ tip: 3_700_000 }, "2026-12-20T00:00:00Z").find((d) => d.id === "zebra-7-eos").status, "passed");
 });
+
+test("the TEX line says whether a wallet can pay a tex1 address, with its source", () => {
+  const src = "https://github.com/o/w/blob/abc/send.rs#L1";
+  const yes = NU7.texLine({ tex: { pays: "yes", source: src, checked: "2026-11-19", note: "Only from its own accounts." } });
+  assert.match(yes.text, /can pay a TEX \(tex1/);
+  assert.match(yes.text, /Only from its own accounts\./);
+  assert.equal(yes.href, src);
+  assert.match(NU7.texLine({ tex: { pays: "no", source: src, checked: "2026-11-19" } }).text, /can't pay a TEX/);
+  assert.match(NU7.texLine({ tex: { pays: "partly", source: src, checked: "2026-11-19" } }).text, /in some cases/);
+  assert.equal(NU7.texLine({}), null);
+  assert.equal(NU7.texLine({ tex: { pays: "yes", source: "javascript:alert(1)", checked: "2026-11-19" } }), null);
+});
+
+test("every tex block in targets.json produces a TEX line", () => {
+  const withTex = targets.rows.filter((r) => r.tex);
+  assert.ok(withTex.length > 5);
+  for (const r of withTex) assert.ok(NU7.texLine(r), r.id);
+});

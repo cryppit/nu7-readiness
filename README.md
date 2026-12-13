@@ -70,6 +70,21 @@ GitHub Actions runs both test suites and the checker on an hourly schedule (GitH
 
 Open an issue with the evidence (a PR, a release, a commit or a maintainer statement) and the row will be updated.
 
+## Can it pay a TEX address?
+
+Some rows also have a `tex` block: whether that wallet can send ZEC to a ZIP 320 TEX address (`tex1…`), such as a
+Binance ZEC deposit address. It is copied into `data/status.json` unchanged.
+
+| Key | Meaning |
+|---|---|
+| `pays` | `yes`, `no` or `partly` (required) |
+| `source` | An `https://` link to the code, release note or issue it rests on, pinned to a commit where possible (required) |
+| `checked` | The date the source was read, `YYYY-MM-DD` (required) |
+| `note` | A short limit or the open issue |
+
+These come from reading code and release notes, not from sending funds. The full list, with more wallets, is in
+[cryppit/zcash-tex-vectors](https://github.com/cryppit/zcash-tex-vectors#who-can-pay-a-tex-address-19-nov-2026).
+
 ## Disclosure
 
 Run by [Cryppit](https://github.com/cryppit). Cryppit filed some of the linked items: shapeshift/web #12794 and
@@ -78,4 +93,4 @@ Vultisig is doing that work itself.
 
 ## Licence
 
-MIT
+MIT, for the code and for the data (`targets.json` and the published `data/status.json`). Reuse it with a link back to this board.

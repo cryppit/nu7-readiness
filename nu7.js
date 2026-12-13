@@ -89,6 +89,21 @@ const NU7 = (() => {
     return { verdict, headline, summary, lines, rowId: row.id };
   }
 
+  // ---- TEX (ZIP 320) ----
+  // A row's optional `tex` block: can that wallet pay a tex1 address (a Binance ZEC deposit address, for example)?
+  // Only an https:// source is ever linked.
+  function texLine(row) {
+    const t = row && row.tex;
+    if (!t || typeof t.source !== "string" || !/^https:\/\//.test(t.source)) return null;
+    const first = {
+      yes: "It can pay a TEX (tex1…) address, such as a Binance ZEC deposit address.",
+      no: "It can't pay a TEX (tex1…) address yet, so it can't send to a Binance ZEC deposit address.",
+      partly: "It can pay a TEX (tex1…) address in some cases only.",
+    }[t.pays];
+    if (!first) return null;
+    return { text: t.note ? `${first} ${t.note}` : first, href: t.source, checked: t.checked };
+  }
+
   // ---- Node error decoder ----
   // Every pattern below is a message verified in source; the file and line are cited next to it. Nothing is invented:
   // a message that couldn't be found in source is left out. Matching is case-insensitive and on substrings, because
@@ -311,7 +326,7 @@ const NU7 = (() => {
     return [zebra, nu8];
   }
 
-  return { NU7_HEIGHT, branchName, pickerRows, sendAnswer, decodeError, ZEBRA_EOS, eosHeight,
+  return { NU7_HEIGHT, branchName, pickerRows, sendAnswer, texLine, decodeError, ZEBRA_EOS, eosHeight,
     estimateTime, fmtDay, deadlines };
 })();
 

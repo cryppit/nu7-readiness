@@ -200,5 +200,38 @@ class SendCheckFields(unittest.TestCase):
         self.assertEqual(len(labels), len(set(labels)), "labels must be unique in the picker")
 
 
+class TexFields(unittest.TestCase):
+    """The optional `tex` block says whether a row's wallet can pay a ZIP 320 TEX (tex1) address, with a source."""
+
+    def test_evaluate_passes_the_tex_block_through(self):
+        tex = {"pays": "yes", "source": "https://github.com/o/w/blob/abc/send.rs#L1", "checked": "2026-11-19"}
+        targets = {"rows": [
+            {"id": "a", "name": "A", "category": "Wallet", "note": "n", "tex": tex,
+             "signals": [{"kind": "manual", "label": "r", "url": "https://example.org", "checked": "2026-11-16"}]},
+            {"id": "b", "name": "B", "category": "Library", "note": "n",
+             "signals": [{"kind": "manual", "label": "r", "url": "https://example.org", "checked": "2026-11-16"}]},
+        ]}
+        out = check.evaluate(targets, lambda url: {"data": {"best_block_height": 3_600_000}}, NOW)
+        rows = {r["id"]: r for r in out["rows"]}
+        self.assertEqual(rows["a"]["tex"], tex)
+        self.assertNotIn("tex", rows["b"])
+
+    def test_tex_problems(self):
+        ok = {"pays": "no", "source": "https://github.com/o/w/issues/1", "checked": "2026-11-19", "note": "issue open"}
+        self.assertEqual(check.tex_problems(ok), [])
+        self.assertIn("pays", " ".join(check.tex_problems({**ok, "pays": "maybe"})))
+        self.assertIn("https", " ".join(check.tex_problems({**ok, "source": "http://x.org"})))
+        self.assertIn("checked", " ".join(check.tex_problems({k: v for k, v in ok.items() if k != "checked"})))
+        self.assertIn("unknown key", " ".join(check.tex_problems({**ok, "verdict": "yes"})))
+
+    def test_every_tex_block_in_targets_json_is_well_formed(self):
+        with open("targets.json") as f:
+            rows = json.load(f)["rows"]
+        with_tex = [r for r in rows if "tex" in r]
+        self.assertGreater(len(with_tex), 5)
+        for r in with_tex:
+            self.assertEqual(check.tex_problems(r["tex"]), [], r["id"])
+
+
 if __name__ == "__main__":
     unittest.main()

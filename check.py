@@ -24,6 +24,8 @@ STATUSES = ("fixed", "in-review", "broken", "watch", "unknown")
 # The optional `user` block on a row feeds the page's "Can my wallet send after NU7?" answer: a picker label, the
 # version to have, a caveat, a pending release (dated by `checked`) and advice for while it can't send.
 USER_KEYS = ("label", "update", "caveat", "pending", "advice", "checked")
+TEX_KEYS = ("pays", "source", "checked", "note")
+TEX_PAYS = ("yes", "no", "partly")
 
 Fetch = Callable[[str], Any]
 
@@ -104,6 +106,20 @@ def user_problems(user: dict) -> list[str]:
     return problems
 
 
+def tex_problems(tex: dict) -> list[str]:
+    """What is wrong with a row's `tex` block: can the wallet pay a ZIP 320 TEX (tex1) address, from which source."""
+    problems = [f"unknown key {k!r}" for k in tex if k not in TEX_KEYS]
+    if tex.get("pays") not in TEX_PAYS:
+        problems.append(f"pays must be one of {', '.join(TEX_PAYS)}")
+    if not (isinstance(tex.get("source"), str) and tex["source"].startswith("https://")):
+        problems.append("source must be an https:// link")
+    if not (isinstance(tex.get("checked"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", tex["checked"])):
+        problems.append("checked must be a YYYY-MM-DD date")
+    if "note" in tex and not (isinstance(tex["note"], str) and tex["note"].strip()):
+        problems.append("note must be a non-empty string")
+    return problems
+
+
 def chain_state(tip: int | None) -> dict:
     """NU7 activated on 6 Nov 2026 and can't un-activate. Blockchair's stats sometimes answer from a snapshot stuck
     below the activation height, so a reading under it counts as no reading."""
@@ -144,6 +160,8 @@ def evaluate(targets: dict, fetch: Fetch, now: dt.datetime) -> dict:
         out_row = {**{k: row[k] for k in ("id", "name", "category", "note")}, "status": row_status(signals), "signals": signals}
         if "user" in row:
             out_row["user"] = row["user"]
+        if "tex" in row:
+            out_row["tex"] = row["tex"]
         rows.append(out_row)
     try:
         chain = chain_state(int(fetch(CHAIN_STATS)["data"]["best_block_height"]))
@@ -163,6 +181,8 @@ def main(argv: list[str]) -> int:
     for row in targets["rows"]:
         for problem in user_problems(row.get("user", {"label": "-"})):
             print(f"{row['id']}: user block: {problem}", file=sys.stderr)
+        for problem in tex_problems(row["tex"]) if "tex" in row else []:
+            print(f"{row['id']}: tex block: {problem}", file=sys.stderr)
     result = evaluate(targets, http_json, dt.datetime.now(dt.timezone.utc))
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with open(out_path, "w") as f:
