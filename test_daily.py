@@ -107,6 +107,32 @@ class Discovery(unittest.TestCase):
         self.assertLess(body.index("Repos already on the board"), body.index("c/d#2"))
         self.assertLess(body.index("New repos"), body.index("a/b#1"))
 
+    def test_discover_writes_a_file_and_opens_no_issue(self):
+        # An issue body that links other repos' PRs and issues makes GitHub post "mentioned this" on each of them, so the
+        # day's list goes into a committed file instead, where links stay clickable and leave no trace elsewhere.
+        import json, os, tempfile
+        tmp = tempfile.mkdtemp()
+        targets = os.path.join(tmp, "targets.json")
+        with open(targets, "w") as f:
+            json.dump(self.TARGETS, f)
+        orig_http, orig_gh = daily.http, daily.gh
+        daily.http = lambda method, url, body=None, auth=True: {"items": [self.item("acme/wallet", 7, "NU7 send fails", pr=True)]}
+        def no_gh(*a, **k):
+            raise AssertionError("the discovery scan must not call the GitHub API to write anything")
+        daily.gh = no_gh
+        try:
+            rc = daily.cmd_discover(["--targets", targets, "--seen", os.path.join(tmp, "seen.json"),
+                                     "--dir", os.path.join(tmp, "discovery"), "--date", "2026-12-16"])
+        finally:
+            daily.http, daily.gh = orig_http, orig_gh
+        self.assertEqual(rc, 0)
+        with open(os.path.join(tmp, "discovery", "2026-12-16.md")) as f:
+            text = f.read()
+        self.assertIn("[acme/wallet#7](https://github.com/acme/wallet/issues/7)", text)
+        self.assertNotIn("Close this issue", text)
+        with open(os.path.join(tmp, "seen.json")) as f:
+            self.assertEqual(json.load(f), ["acme/wallet#7"])
+
 
 class Watchdog(unittest.TestCase):
     def prev(self, date="2026-11-16", tip=3_559_000):

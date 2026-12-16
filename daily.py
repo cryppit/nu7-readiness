@@ -4,8 +4,9 @@
   snapshot  save today's statuses to history/YYYY-MM-DD.json (the daily commit also keeps GitHub's scheduler alive:
             it turns scheduled workflows off after 60 days without repository activity)
   publish   build data/changes.json (every status move between daily snapshots) and feed.xml (Atom) for the page
-  discover  search public GitHub for new issues and PRs that mention NU7 and open one issue listing the ones we have
-            not seen, for a person to review. It never changes a row: a wrong "Fixed" is worse than a late one.
+  discover  search public GitHub for new issues and PRs that mention NU7 and write the ones we have not seen to
+            history/discovery/<date>.md for a person to review. It never changes a row: a wrong "Fixed" is worse
+            than a late one.
   watchdog  open (or update) a "[watchdog]" issue when a lookup failed, the chain height is missing or stuck, a daily
             snapshot was missed or the published data is over 24 hours old; close it again once everything is healthy
 
@@ -153,7 +154,8 @@ def discovery_body(cands: list[dict], date: str) -> str:
     on, new = [c for c in cands if c["on_board"]], [c for c in cands if not c["on_board"]]
     body = [f"The daily scan on {date} found public GitHub items that mention NU7 and that the board does not cite yet. "
             "They are not reviewed: many are docs or unrelated. For each one, open it and decide whether it changes a "
-            "row, needs a new row, or can be ignored. Close this issue when done.", ""]
+            "row, needs a new row, or can be ignored. This list is a committed file rather than an issue, so that its "
+            "links leave no \"mentioned this\" notice on the projects it lists.", ""]
     if on:
         body += ["### Repos already on the board", *lines(on), ""]
     if new:
@@ -257,7 +259,8 @@ def cmd_discover(argv: list[str]) -> int:
     targets = read_json(arg(argv, "--targets", "targets.json"))
     seen_path = arg(argv, "--seen", "history/discovery-seen.json")
     seen = read_json(seen_path, [])
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.date.fromisoformat(arg(argv, "--date") or dt.datetime.now(dt.timezone.utc).date().isoformat())
+    out_dir = arg(argv, "--dir", "history/discovery")
     since = arg(argv, "--since", (today - dt.timedelta(days=2)).isoformat())
     items = []
     for q in QUERIES:
@@ -274,9 +277,12 @@ def cmd_discover(argv: list[str]) -> int:
     if "--dry-run" in argv:
         print(body)
         return 0
-    issue = gh("POST", f"repos/{arg(argv, '--repo', OWN_REPO)}/issues",
-               {"title": f"Discovery {today.isoformat()}: {len(cands)} new public items mention NU7", "body": body})
-    print(f"opened {issue['html_url']}")
+    # A file, not an issue: an issue body linking other repos' items posts a "mentioned this" notice on each of them.
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{today.isoformat()}.md")
+    with open(path, "w") as f:
+        f.write(f"# Discovery {today.isoformat()}: {len(cands)} new public items mention NU7\n\n{body}\n")
+    print(f"wrote {path}")
     write_json(seen_path, (seen + [c["key"] for c in cands])[-MAX_SEEN:], indent=0)
     return 0
 

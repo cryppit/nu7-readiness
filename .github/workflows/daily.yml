@@ -1,5 +1,6 @@
 # Once a day: re-check every row, save the day's snapshot to history/ (the commit also keeps GitHub's scheduler from
-# switching itself off after 60 quiet days), open an issue listing new public NU7 items for a person to review, run the
+# switching itself off after 60 quiet days), write the day's new public NU7 items to history/discovery/ for a person to
+# review (a file, not an issue: an issue linking other repos' items posts a "mentioned this" notice on each), run the
 # watchdog, then ask "Check and publish" to redeploy the page with the new change log. It never changes a row's status.
 name: Daily snapshot, scan and watchdog
 
