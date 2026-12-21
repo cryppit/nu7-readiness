@@ -365,8 +365,8 @@
    "id": "konclave",
    "name": "Konclave (FROST group vault)",
    "category": "Wallet",
-   "note": "A group vault for Zcash: members hold FROST shares on their own devices and sign PCZTs that a hosted coordinator builds. Its signing code is on the stable NU7 crates (zcash_protocol 0.11.0) and its upgrade table carries NU7 (0x77190AD9 from block 3,543,405). A real NU7 testnet transaction passes the device's checks in a test. No mainnet NU7 payment checked yet.",
-   "user": {"label": "Konclave (group vault)", "caveat": "No Mainnet payment under NU7 has been checked yet."},
+   "note": "A group vault for Zcash: members hold FROST shares on their own devices and sign PCZTs that a hosted coordinator builds. Its signing code is on the stable NU7 crates (zcash_protocol 0.11.0) and its upgrade table carries NU7 (0x77190AD9 from block 3,543,405). A real NU7 testnet transaction passes the device's checks in a test. NU8 has since activated (block 3,685,000): v0.27.2 (17 Dec) moved to the librustzcash NU8 backport, and a vault payment was mined after NU8 in block 3,686,170. No Mainnet payment from before NU8 was checked. The NU8 readiness board now tracks Konclave.",
+   "user": {"label": "Konclave (group vault)", "caveat": "NU8 is now active. Konclave v0.27.2 supports it, and a vault payment was mined after NU8 in block 3,686,170. The NU8 readiness board has its current row."},
    "signals": [
     {"kind": "code", "ref": "deegalabs/konclave:konclave-seal/src/epochs.rs", "pattern": "NU7: u32 = 0x7719_0ad9", "means": "fixed", "label": "Upgrade table carries the NU7 branch ID"},
     {"kind": "code", "ref": "deegalabs/konclave:Cargo.lock", "pattern": "name = \"zcash_protocol\"\\nversion = \"0\\.11\\.", "means": "fixed", "label": "Built on zcash_protocol 0.11 (NU7)"},
