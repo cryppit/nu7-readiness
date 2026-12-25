@@ -20,6 +20,15 @@
   .logo img { flex: none; border-radius: 7px; filter: drop-shadow(0 0 8px rgba(221, 242, 74, 0.45)); }
   .logo b { color: var(--lime); }
   .crumb { color: var(--mute); font-size: 14px; }
+  /* suite menu: the same on every Zcash readiness page (hub, Sapling exit, payment links, NU8, NU7) */
+  .suite { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+  .suite::-webkit-scrollbar { display: none; }
+  .suite a { flex: none; color: var(--mute); text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
+  .suite a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+  .suite a[aria-current="page"] { color: #0a0d1f; background: var(--lime); }
+  .suite .home { margin-left: 6px; border: 1px solid var(--line); }
+  .suite .home:hover { border-color: var(--lime); }
+  @media (max-width: 720px) { .suite { mask-image: linear-gradient(90deg, #000 82%, transparent); padding-right: 24px; } }
   .tabs { border-bottom: 1px solid var(--line); }
   .tabs .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
   .tabs .wrap::-webkit-scrollbar { display: none; }
