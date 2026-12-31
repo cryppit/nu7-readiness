@@ -123,11 +123,11 @@
    "id": "zodl-android",
    "name": "Zodl Android SDK",
    "category": "Wallet SDK",
-   "note": "The SDK's main branch moved to the final NU7 crates (zcash_protocol 0.11.0, which carries the Mainnet height) on 28 Oct, and release 6.0.0 is on Maven Central (published 30 Oct).",
+   "note": "The SDK's main branch moved to the final NU7 crates (zcash_protocol 0.11.0, which carries the Mainnet height) on 28 Oct, and release 6.0.0 is on Maven Central (published 30 Oct). Main has since moved on to the NU8 crates (zcash_protocol 0.12; checked 31 Dec).",
    "signals": [
     {"kind": "context", "ref": "zodl-inc/zodl-android-wallet-sdk#45"},
     {"kind": "context", "ref": "zodl-inc/zodl-android-wallet-sdk#37"},
-    {"kind": "code", "ref": "zodl-inc/zodl-android-wallet-sdk:backend-lib/Cargo.toml", "pattern": "zcash_protocol = \"=0\\.11\\.0\"", "means": "fixed", "label": "Main on the final NU7 crates (zcash_protocol 0.11.0)"},
+    {"kind": "code", "ref": "zodl-inc/zodl-android-wallet-sdk:backend-lib/Cargo.toml", "pattern": "zcash_protocol = \"=?0\\.(1[1-9]|[2-9][0-9])", "means": "fixed", "label": "Main on the final NU7 crates (zcash_protocol 0.11.0 or later)"},
     {"kind": "context", "ref": "zodl-inc/zodl-android-wallet-sdk#49", "label": "SDK release 6.0.0"},
     {"kind": "context", "ref": "zodl-inc/zodl-android-wallet-sdk#46", "label": "Earlier draft PR"}
    ]
@@ -290,10 +290,10 @@
    "id": "unstoppable",
    "name": "Unstoppable Wallet (Android)",
    "category": "Wallet",
-   "note": "Moved to Zodl Android SDK 6.0.0, on the final NU7 crates, on 2 Nov on both its master and develop branches. App version 0.53.1 (4 Nov) includes it, so users are fine once they are on 0.53.1 or later. GitHub marks 0.53.1 as a pre-release, and the Play Store version hasn't been checked.",
+   "note": "Moved to Zodl Android SDK 6.0.0, on the final NU7 crates, on 2 Nov on both its master and develop branches. App version 0.53.1 (4 Nov) includes it, so users are fine once they are on 0.53.1 or later. GitHub marks 0.53.1 as a pre-release, and the Play Store version hasn't been checked. Its default branch has since moved to a Zodl Android SDK 9.0.0 build (NU8; checked 31 Dec).",
    "user": {"label": "Unstoppable Wallet (Android)", "update": "Unstoppable 0.53.1 or later"},
    "signals": [
-    {"kind": "code", "ref": "horizontalsystems/unstoppable-wallet-android:gradle/libs.versions.toml", "pattern": "zcashSdk = \"6\\.", "means": "fixed", "label": "Zodl SDK 6.x (NU7)"}
+    {"kind": "code", "ref": "horizontalsystems/unstoppable-wallet-android:gradle/libs.versions.toml", "pattern": "zcashSdk = \"([6-9]|[1-9][0-9])\\.", "means": "fixed", "label": "Zodl SDK 6.x or later (NU7)"}
    ]
   },
   {
